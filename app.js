@@ -2,7 +2,7 @@
   'use strict';
   const $ = (id) => document.getElementById(id);
   const body = document.body;
-  const btn = $('presentBtn'), screen = $('screen'), film = $('film'), intro = $('intro');
+  const btn = $('presentBtn'), theatre = $('theatre'), film = $('film'), intro = $('intro');
   const finale = $('finale'), controls = $('controls'), bar = $('bar'), barFill = $('barFill');
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const wait = (ms) => new Promise((r) => setTimeout(r, reduced ? Math.min(ms, 150) : ms));
@@ -33,119 +33,136 @@
   }
   function setSnow(on) { if (on && !snowOn) { snowOn = true; requestAnimationFrame(drawSnow); } else if (!on) { snowOn = false; sctx.clearRect(0, 0, snow.width, snow.height); } }
 
-  /* ---------------- sparkle burst ---------------- */
+  /* ---------------- rising gold dust ---------------- */
   const sparks = $('sparks'), pctx = sparks.getContext('2d');
-  let parts = [], sparking = false;
-  const golds = ['#fff4d6', '#ffdfa0', '#f3c76f', '#e9b85a', '#ffffff', '#f6b9c4'];
-  function burst(x, y) {
+  let parts = [], sparking = false, emitter = null;
+  const golds = ['#fff4d6', '#ffdfa0', '#f3c76f', '#ffe9b8', '#ffffff'];
+  function emit(x, y, w, ms) {
     if (reduced) return;
-    const n = 170;
-    for (let i = 0; i < n; i++) {
-      const a = -Math.PI / 2 + (Math.random() - .5) * Math.PI * 1.3;
-      const v = 4 + Math.random() * 11;
-      parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 0, max: 70 + Math.random() * 60,
-        r: Math.random() * 2.6 + 1, star: Math.random() < .25, c: golds[(Math.random() * golds.length) | 0], spin: Math.random() * 6 });
-    }
+    emitter = { x, y, w, until: performance.now() + ms };
     if (!sparking) { sparking = true; requestAnimationFrame(drawSparks); }
+  }
+  function spawn() {
+    if (!emitter || performance.now() > emitter.until) { emitter = null; return; }
+    for (let i = 0; i < 3; i++) parts.push({
+      x: emitter.x + (Math.random() - .5) * emitter.w, y: emitter.y + (Math.random() - .5) * 6,
+      vx: (Math.random() - .5) * .5, vy: -(.6 + Math.random() * 1.8), life: 0, max: 90 + Math.random() * 90,
+      r: Math.random() * 1.7 + .5, star: Math.random() < .14, c: golds[(Math.random() * golds.length) | 0], ph: Math.random() * 6
+    });
   }
   function star(ctx, x, y, r, rot) {
     ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.beginPath();
-    for (let i = 0; i < 8; i++) { const rr = i % 2 ? r * .35 : r * 1.9; const a = i * Math.PI / 4; ctx.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); }
+    for (let i = 0; i < 8; i++) { const rr = i % 2 ? r * .35 : r * 2.2; const a = i * Math.PI / 4; ctx.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); }
     ctx.closePath(); ctx.fill(); ctx.restore();
   }
   function drawSparks() {
+    spawn();
     pctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     pctx.clearRect(0, 0, innerWidth, innerHeight);
     pctx.globalCompositeOperation = 'lighter';
     parts = parts.filter((p) => p.life < p.max);
     for (const p of parts) {
-      p.life++; p.vx *= .975; p.vy = p.vy * .975 + .14; p.x += p.vx; p.y += p.vy;
-      const t = p.life / p.max, a = t < .1 ? t * 10 : 1 - Math.pow(t, 2);
-      pctx.globalAlpha = Math.max(0, a) * (0.6 + .4 * Math.sin(p.life * .5 + p.spin));
+      p.life++; p.ph += .08; p.x += p.vx + Math.sin(p.ph) * .35; p.y += p.vy; p.vy *= .992;
+      const t = p.life / p.max, a = t < .15 ? t / .15 : 1 - Math.pow((t - .15) / .85, 1.6);
+      pctx.globalAlpha = Math.max(0, a) * (.65 + .35 * Math.sin(p.ph * 2));
       pctx.fillStyle = p.c;
-      if (p.star) star(pctx, p.x, p.y, p.r, p.life * .05 + p.spin);
+      if (p.star) star(pctx, p.x, p.y, p.r, p.ph * .3);
       else { pctx.beginPath(); pctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); pctx.fill(); }
     }
-    if (parts.length) requestAnimationFrame(drawSparks); else { sparking = false; pctx.clearRect(0, 0, innerWidth, innerHeight); }
+    if (parts.length || emitter) requestAnimationFrame(drawSparks); else { sparking = false; pctx.clearRect(0, 0, innerWidth, innerHeight); }
   }
 
-  function onResize() { sizeCanvas(snow); sizeCanvas(sparks); makeFlakes(); }
+  /* ---------------- theatre geometry ---------------- */
+  // Final state: the stage opening is the film frame, fitted to the screen.
+  let final = { x: 0, y: 0, w: 0, h: 0 };
+  function layoutTheatre() {
+    const vw = innerWidth, vh = innerHeight;
+    let w = vw, h = vw * 9 / 16;
+    if (h > vh) { h = vh; w = vh * 16 / 9; }
+    final = { x: (vw - w) / 2, y: (vh - h) / 2, w, h };
+    Object.assign(theatre.style, { left: final.x + 'px', top: final.y + 'px', width: w + 'px', height: h + 'px' });
+    theatre.style.setProperty('--ow', w + 'px');
+  }
+  function startTransform(box) {
+    // whole theatre (arch included) is ~1.24x the opening wide; start it as wide as the present, standing on it
+    const k = Math.min(.9, (box.w * 1.75) / (final.w * 1.24));
+    const cx = box.x, bottom = box.y;
+    const x = cx - (final.w * k) / 2, y = bottom - (final.h * 1.12) * k;
+    return `translate(${x - final.x}px, ${y - final.y}px) scale(${k})`;
+  }
+  function onResize() {
+    sizeCanvas(snow); sizeCanvas(sparks); makeFlakes(); layoutTheatre();
+  }
   addEventListener('resize', onResize); onResize(); requestAnimationFrame(drawSnow);
 
-  /* ---------------- a soft chime on opening ---------------- */
+  /* ---------------- music-box chime as the lid lifts ---------------- */
   let actx;
-  function chime() {
+  function unlockAudio() { try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); actx.resume && actx.resume(); } catch (e) {} }
+  function chime(delay = 0) {
+    if (!actx) return;
     try {
-      actx = actx || new (window.AudioContext || window.webkitAudioContext)();
-      const now = actx.currentTime, out = actx.createGain();
-      out.gain.value = .12; out.connect(actx.destination);
-      [1568, 2093, 2637, 3136, 4186].forEach((f, i) => {
-        const t = now + .55 + i * .085, o = actx.createOscillator(), g = actx.createGain();
-        o.type = 'sine'; o.frequency.value = f;
-        g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.5, t + .01); g.gain.exponentialRampToValueAtTime(.0005, t + 1.6);
-        o.connect(g).connect(out); o.start(t); o.stop(t + 1.7);
+      const now = actx.currentTime + delay, out = actx.createGain();
+      out.gain.value = .1; out.connect(actx.destination);
+      // G major arpeggio up, with a soft upper partial: a little music box
+      [784, 988, 1175, 1568, 1976, 2349].forEach((f, i) => {
+        const t = now + i * .11;
+        [1, 2.01].forEach((m, j) => {
+          const o = actx.createOscillator(), g = actx.createGain();
+          o.type = 'sine'; o.frequency.value = f * m;
+          g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(j ? .12 : .5, t + .008);
+          g.gain.exponentialRampToValueAtTime(.0004, t + 1.8);
+          o.connect(g).connect(out); o.start(t); o.stop(t + 1.9);
+        });
       });
-    } catch (e) { /* no audio: carry on */ }
-  }
-
-  /* ---------------- film placement ---------------- */
-  function rectOf(el) { const r = el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width, h: r.height }; }
-  function setRect(el, l, t, w, h) { Object.assign(el.style, { left: l + 'px', top: t + 'px', width: w + 'px', height: h + 'px' }); }
-  function fullRect() { return [0, 0, innerWidth, innerHeight]; }
-
-  async function growScreen(from) {
-    screen.hidden = false;
-    screen.classList.remove('paused', 'show-ui');
-    const w0 = Math.max(80, from.w * .9), h0 = w0 * 9 / 16;
-    setRect(screen, from.x - w0 / 2, from.y - h0 / 2, w0, h0);
-    screen.style.transform = 'scale(.25)'; screen.style.opacity = '0';
-    screen.getBoundingClientRect();
-    const dur = reduced ? 1 : 1100;
-    screen.style.transition = `left ${dur}ms cubic-bezier(.65,0,.2,1), top ${dur}ms cubic-bezier(.65,0,.2,1), width ${dur}ms cubic-bezier(.65,0,.2,1), height ${dur}ms cubic-bezier(.65,0,.2,1), border-radius ${dur}ms, box-shadow ${dur}ms, transform 500ms cubic-bezier(.16,1,.3,1), opacity 300ms`;
-    screen.style.transform = 'scale(1)'; screen.style.opacity = '1';
-    // first lift it out of the box, then open to full frame
-    setRect(screen, from.x - w0 / 2, from.y - h0 * 1.4, w0, h0);
-    await wait(420);
-    screen.classList.add('full');
-    setRect(screen, ...fullRect());
-    await wait(dur);
-    screen.style.transition = 'none';
-    screen.style.inset = '0'; screen.style.width = screen.style.height = '100%'; screen.style.left = screen.style.top = '0';
+    } catch (e) {}
   }
 
   /* ---------------- controls ---------------- */
   let uiTimer;
-  function showUI() { screen.classList.add('show-ui'); clearTimeout(uiTimer); uiTimer = setTimeout(() => { if (!film.paused) screen.classList.remove('show-ui'); }, 2600); }
-  screen.addEventListener('click', (e) => {
-    if (controls.contains(e.target)) return;
-    if (!screen.classList.contains('show-ui')) showUI();
+  function showUI() { body.classList.add('show-ui'); clearTimeout(uiTimer); uiTimer = setTimeout(() => { if (!film.paused) body.classList.remove('show-ui'); }, 2600); }
+  theatre.addEventListener('click', () => {
+    if (!theatre.classList.contains('live')) return;
+    if (!body.classList.contains('show-ui')) showUI();
     else { film.paused ? film.play() : film.pause(); showUI(); }
   });
   $('btnPlay').addEventListener('click', () => { film.paused ? film.play() : film.pause(); showUI(); });
-  film.addEventListener('play', () => { screen.classList.remove('paused'); $('btnPlay').setAttribute('aria-label', 'Pause'); });
-  film.addEventListener('pause', () => { screen.classList.add('paused'); $('btnPlay').setAttribute('aria-label', 'Play'); screen.classList.add('show-ui'); });
+  film.addEventListener('play', () => { body.classList.remove('paused'); $('btnPlay').setAttribute('aria-label', 'Pause'); });
+  film.addEventListener('pause', () => {
+    if (!theatre.classList.contains('live') || film.ended) return;
+    body.classList.add('paused', 'show-ui'); $('btnPlay').setAttribute('aria-label', 'Play');
+  });
   film.addEventListener('timeupdate', () => { if (film.duration) barFill.style.width = (film.currentTime / film.duration * 100) + '%'; });
   bar.addEventListener('click', (e) => { const r = bar.getBoundingClientRect(); if (film.duration) film.currentTime = (e.clientX - r.left) / r.width * film.duration; showUI(); });
   const canFS = !!(document.fullscreenEnabled || document.webkitFullscreenEnabled);
   const enterFS = (el) => (el.requestFullscreen || el.webkitRequestFullscreen || (() => Promise.reject())).call(el);
   $('btnFull').addEventListener('click', () => {
     if (document.fullscreenElement || document.webkitFullscreenElement) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
-    else if (canFS) Promise.resolve(enterFS(screen)).catch(() => {});
+    else if (canFS) Promise.resolve(enterFS(document.documentElement)).catch(() => {});
     else if (film.webkitEnterFullscreen) film.webkitEnterFullscreen();
   });
 
+  /* ---------------- curtain call ---------------- */
   film.addEventListener('ended', async () => {
-    if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+    theatre.classList.remove('live', 'house'); body.classList.remove('show-ui', 'paused');
+    await wait(400);
+    theatre.classList.remove('open');          // curtains close on the last chord
+    await wait(2200);
     body.classList.remove('playing'); body.classList.add('ended');
-    screen.style.transition = 'opacity 1.2s ease'; screen.style.opacity = '0';
+    theatre.style.transition = 'opacity 1.2s ease'; theatre.style.opacity = '0';
     setSnow(true);
-    await wait(1100);
-    screen.hidden = true; finale.hidden = false;
+    await wait(1000);
+    theatre.hidden = true; finale.hidden = false;
   });
-  $('btnAgain').addEventListener('click', () => {
+  $('btnAgain').addEventListener('click', async () => {
     finale.hidden = true; body.classList.remove('ended'); body.classList.add('playing');
-    screen.hidden = false; screen.style.transition = 'opacity .6s ease'; screen.getBoundingClientRect(); screen.style.opacity = '1';
-    film.currentTime = 0; film.play(); setSnow(false);
+    theatre.hidden = false; theatre.style.transition = 'opacity .8s ease'; theatre.getBoundingClientRect(); theatre.style.opacity = '1';
+    setSnow(false);
+    film.currentTime = 0;
+    film.play().catch(() => {});
+    await wait(500);
+    theatre.classList.add('open', 'live');
+    await wait(1900);
+    theatre.classList.add('house');
   });
 
   /* ---------------- unwrap ---------------- */
@@ -154,38 +171,63 @@
     // Unlock playback with sound inside the tap itself (needed on iPhone), then hold at the start.
     film.muted = false;
     const p = film.play();
-    if (p && p.then) p.then(() => { if (!body.classList.contains('playing')) { film.pause(); film.currentTime = 0; } }).catch(() => {});
+    if (p && p.then) p.then(() => { if (!theatre.classList.contains('open')) { film.pause(); film.currentTime = 0; } }).catch(() => {});
+    unlockAudio();
     if (canFS && matchMedia('(pointer:coarse)').matches) Promise.resolve(enterFS(document.documentElement)).catch(() => {});
-    chime();
     btn.setAttribute('aria-disabled', 'true');
 
-    body.classList.add('shake');
-    await wait(480);
-    body.classList.remove('shake');
+    // 1. a little hop, then the bow pulls loose and the ribbon slips off
+    body.classList.add('hop');
+    await wait(420);
+    body.classList.remove('hop');
     body.classList.add('opening', 'untie');
-    await wait(520);
-    const glow = rectOf(document.querySelector('.glow-plane'));
-    const beams = $('beams');
-    beams.style.left = glow.x + 'px'; beams.style.top = glow.y + 'px';
+    await wait(1150);
+
+    // 2. the lid lifts, warm light and gold dust rise out of the box
+    const glowEl = document.querySelector('.glow-plane');
+    let g = glowEl.getBoundingClientRect();
     body.classList.add('lidoff');
-    burst(glow.x, glow.y);
-    await wait(650);
+    chime(.15);
+    emit(g.left + g.width / 2, g.top + g.height / 2, g.width * .6, 2600);
+    await wait(1150);
+
+    // 3. the sides fall open and a paper theatre pops up out of the box
     body.classList.add('unfold');
-    await wait(350);
-    await growScreen(glow);
+    const base = document.querySelector('.box .bottom').getBoundingClientRect();
+    const box = { x: base.left + base.width / 2, y: base.top + base.height * .5, w: g.width };
+    layoutTheatre();
+    theatre.style.transition = 'none';
+    theatre.style.transform = startTransform(box);
+    const pop = $('thPop');
+    pop.style.transition = 'none';
+    pop.style.transform = 'perspective(900px) rotateX(88deg)';
+    pop.style.opacity = '0';
+    theatre.hidden = false;
+    theatre.getBoundingClientRect();
+    pop.style.transition = reduced ? 'none' : 'transform 1.1s cubic-bezier(.34,1.45,.5,1), opacity .25s ease';
+    pop.style.transform = 'perspective(900px) rotateX(0deg)';
+    pop.style.opacity = '1';
+    await wait(900);
+    theatre.classList.add('lights');
+    await wait(700);
+
+    // 4. we move in towards the stage
+    body.classList.add('dolly');
+    theatre.style.transition = reduced ? 'none' : 'transform 1.8s cubic-bezier(.65,0,.25,1)';
+    theatre.style.transform = 'none';
+    await wait(1500);
+
+    // 5. house lights down, curtains part, the film begins
     intro.style.visibility = 'hidden';
     body.classList.add('playing');
     setSnow(false);
     film.currentTime = 0;
-    screen.classList.remove('paused', 'show-ui');
-    film.play().catch(() => { screen.classList.add('paused', 'show-ui'); });
-    screen.classList.add('live');
-    screen.classList.add('hint-turn'); setTimeout(() => screen.classList.remove('hint-turn'), 6000);
+    film.play().catch(() => { body.classList.add('paused', 'show-ui'); });
+    theatre.classList.add('open', 'live');
+    body.classList.add('hint-turn'); setTimeout(() => body.classList.remove('hint-turn'), 6000);
+    await wait(2000);
+    theatre.classList.add('house');
   }
   btn.addEventListener('click', unwrap);
   btn.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); unwrap(); } });
-
-  // handy for testing: ?t=80 jumps the film near the end once opened
-  const q = new URLSearchParams(location.search);
-  if (q.has('t')) film.addEventListener('playing', function once() { if (!body.classList.contains('playing')) return; film.removeEventListener('playing', once); film.currentTime = +q.get('t'); });
 })();
