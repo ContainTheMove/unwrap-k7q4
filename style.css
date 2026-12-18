@@ -268,3 +268,8 @@ body.show-ui .controls{opacity:1;pointer-events:auto}
 @media (prefers-reduced-motion:reduce){
   .backdrop-img,.present,.tag,.cta{animation:none!important}
 }
+
+/* upright phones: lift the scene so the two of them sit just under the greeting */
+@media (orientation:portrait){
+  .backdrop-img{background-size:auto 132%;background-position:50% 100%;transform-origin:50% 40%}
+}
