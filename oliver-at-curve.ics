@@ -1,0 +1,14 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//For Amanda//Christmas 2026//EN
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+UID:oliver-curve-20270930-amanda@for-amanda
+DTSTAMP:20261218T220000Z
+DTSTART;VALUE=DATE:20270930
+DTEND;VALUE=DATE:20271001
+SUMMARY:Oliver! at Curve with Kirstie (matinee)
+LOCATION:Curve\, 60 Rutland Street\, Leicester LE1 1SB
+DESCRIPTION:Merry Christmas\, Amanda. Our next favourite day. Love\, Kirstie x
+END:VEVENT
+END:VCALENDAR

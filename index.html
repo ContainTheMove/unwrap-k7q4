@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#080c21">
+<title>For Amanda</title>
+<link rel="preload" href="fonts/CormorantGaramond-700.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="fonts.css">
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='4' y='12' width='24' height='17' rx='2' fill='%237a1830'/%3E%3Crect x='3' y='8' width='26' height='6' rx='1.5' fill='%239a2240'/%3E%3Crect x='14' y='8' width='4' height='21' fill='%23ffdfa0'/%3E%3Cpath d='M16 8c-3-6-9-5-7-1 1 2 5 2 7 1zm0 0c3-6 9-5 7-1-1 2-5 2-7 1z' fill='%23ffdfa0'/%3E%3C/svg%3E">
+</head>
+<body>
+<div class="backdrop" aria-hidden="true"><div class="backdrop-img"></div></div>
+<canvas id="snow" aria-hidden="true"></canvas>
+<canvas id="sparks" aria-hidden="true"></canvas>
+<div class="beams" id="beams" aria-hidden="true"></div>
+
+<main id="intro" class="intro">
+  <header class="greeting">
+    <p class="merry">Merry Christmas,</p>
+    <h1 class="name">Amanda</h1>
+  </header>
+
+  <div class="present-btn" id="presentBtn" role="button" tabindex="0" aria-label="Unwrap your present">
+    <div class="stage3d">
+      <div class="present" id="present">
+        <div class="box">
+          <div class="face front"><span class="rib v"></span>
+            <div class="tag" id="tag">
+              <span class="tag-hole"></span>
+              <span class="tag-to">To</span>
+              <span class="tag-name">Amanda</span>
+              <span class="tag-from">love, Kirstie x</span>
+            </div>
+          </div>
+          <div class="face back"><span class="rib v"></span></div>
+          <div class="face right"><span class="rib v"></span></div>
+          <div class="face left"><span class="rib v"></span></div>
+          <div class="face bottom"></div>
+          <div class="glow-plane"></div>
+        </div>
+        <div class="lid" id="lid">
+          <div class="lf top"><span class="rib v"></span><span class="rib h"></span></div>
+          <div class="lf front"><span class="rib v"></span></div>
+          <div class="lf back"><span class="rib v"></span></div>
+          <div class="lf right"><span class="rib v"></span></div>
+          <div class="lf left"><span class="rib v"></span></div>
+          <div class="bow" id="bow">
+            <svg viewBox="0 0 200 120" aria-hidden="true">
+              <defs>
+                <linearGradient id="g1" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stop-color="#fff1cc"/><stop offset=".45" stop-color="#ffdfa0"/><stop offset="1" stop-color="#b8863f"/>
+                </linearGradient>
+                <linearGradient id="g2" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0" stop-color="#e9c27a"/><stop offset="1" stop-color="#8f6427"/>
+                </linearGradient>
+              </defs>
+              <g class="tail-l"><path d="M96 74 L58 118 L70 112 L76 120 L100 78Z" fill="url(#g2)"/></g>
+              <g class="tail-r"><path d="M104 74 L142 118 L130 112 L124 120 L100 78Z" fill="url(#g2)"/></g>
+              <g class="loop-l"><path d="M100 70 C70 20 18 18 20 52 C22 82 66 84 100 70Z" fill="url(#g1)"/><path d="M100 70 C78 44 44 36 36 52 C46 46 74 52 100 70Z" fill="#b8863f" opacity=".55"/></g>
+              <g class="loop-r"><path d="M100 70 C130 20 182 18 180 52 C178 82 134 84 100 70Z" fill="url(#g1)"/><path d="M100 70 C122 44 156 36 164 52 C154 46 126 52 100 70Z" fill="#b8863f" opacity=".55"/></g>
+              <ellipse cx="100" cy="70" rx="15" ry="13" fill="url(#g1)"/>
+              <ellipse cx="97" cy="66" rx="6" ry="4" fill="#fffaf0" opacity=".6"/>
+            </svg>
+          </div>
+        </div>
+      </div>
+      <div class="shadow"></div>
+    </div>
+  </div>
+
+  <footer class="hint" id="hint">
+    <p class="cta">Tap the present to unwrap it</p>
+    <p class="sub"><span class="ico-sound" aria-hidden="true"></span>Sound on <span class="dot">&middot;</span> <span class="ico-rotate" aria-hidden="true"></span>Phone sideways</p>
+  </footer>
+</main>
+
+<section class="screen" id="screen" aria-label="Your Christmas film" hidden>
+  <video id="film" playsinline webkit-playsinline preload="auto" >
+    <source src="media/film.mp4" type="video/mp4">
+  </video>
+  <div class="controls" id="controls">
+    <button type="button" id="btnPlay" class="ctl" aria-label="Pause"><svg viewBox="0 0 24 24"><path class="i-pause" d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/><path class="i-play" d="M8 5l11 7-11 7z"/></svg></button>
+    <div class="bar" id="bar"><div class="bar-fill" id="barFill"></div></div>
+    <button type="button" id="btnFull" class="ctl" aria-label="Full screen"><svg viewBox="0 0 24 24"><path d="M4 9V4h5v2H6v3zm11-5h5v5h-2V6h-3zM6 15v3h3v2H4v-5zm12 0h2v5h-5v-2h3z"/></svg></button>
+  </div>
+  <div class="turn" id="turn" aria-hidden="true"><span class="ico-rotate"></span>Turn your phone sideways</div>
+</section>
+
+<section class="finale" id="finale" hidden>
+  <p class="eyebrow">Your present</p>
+  <h2 class="show">Oliver!</h2>
+  <p class="venue">at Curve, Leicester</p>
+  <p class="when">Thursday 30 September 2027 <span class="dot">&middot;</span> Matinee</p>
+  <p class="sign">Here&rsquo;s to our next favourite day.<br>Love, Kirstie x</p>
+  <div class="actions">
+    <button type="button" class="pill" id="btnAgain">Watch again</button>
+    <a class="pill ghost" id="btnCal" href="oliver-at-curve.ics" download>Add to calendar</a>
+  </div>
+</section>
+
+<noscript><video src="media/film.mp4" controls playsinline style="position:fixed;inset:0;width:100%;height:100%;background:#000"></video></noscript>
+<script src="app.js"></script>
+</body>
+</html>
