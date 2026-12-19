@@ -2,7 +2,10 @@
   'use strict';
   const $ = (id) => document.getElementById(id);
   const body = document.body;
-  const btn = $('presentBtn'), theatre = $('theatre'), film = $('film'), intro = $('intro');
+  const btn = $('presentBtn'), theatre = $('theatre'), intro = $('intro');
+  const cine = $('cine'), idle = $('idle'), full = $('full'), htmlFilm = $('film');
+  const UNWRAP_S = 8;            // length of the Blender unwrap at the start of full.mp4
+  let film = htmlFilm, live = false, cineMode = false;
   const finale = $('finale'), controls = $('controls'), bar = $('bar'), barFill = $('barFill');
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const wait = (ms) => new Promise((r) => setTimeout(r, reduced ? Math.min(ms, 150) : ms));
@@ -120,18 +123,22 @@
   /* ---------------- controls ---------------- */
   let uiTimer;
   function showUI() { body.classList.add('show-ui'); clearTimeout(uiTimer); uiTimer = setTimeout(() => { if (!film.paused) body.classList.remove('show-ui'); }, 2600); }
-  theatre.addEventListener('click', () => {
-    if (!theatre.classList.contains('live')) return;
+  function tapDuringFilm() {
+    if (!live) return;
     if (!body.classList.contains('show-ui')) showUI();
     else { film.paused ? film.play() : film.pause(); showUI(); }
-  });
+  }
+  theatre.addEventListener('click', tapDuringFilm);
   $('btnPlay').addEventListener('click', () => { film.paused ? film.play() : film.pause(); showUI(); });
-  film.addEventListener('play', () => { body.classList.remove('paused'); $('btnPlay').setAttribute('aria-label', 'Pause'); });
-  film.addEventListener('pause', () => {
-    if (!theatre.classList.contains('live') || film.ended) return;
-    body.classList.add('paused', 'show-ui'); $('btnPlay').setAttribute('aria-label', 'Play');
+  [htmlFilm, full].forEach((v) => {
+    v.addEventListener('play', () => { if (v !== film) return; body.classList.remove('paused'); $('btnPlay').setAttribute('aria-label', 'Pause'); });
+    v.addEventListener('pause', () => {
+      if (v !== film || !live || v.ended) return;
+      body.classList.add('paused', 'show-ui'); $('btnPlay').setAttribute('aria-label', 'Play');
+    });
+    v.addEventListener('timeupdate', () => { if (v === film && film.duration) barFill.style.width = (film.currentTime / film.duration * 100) + '%'; });
+    v.addEventListener('ended', () => { if (v === film) curtainCall(); });
   });
-  film.addEventListener('timeupdate', () => { if (film.duration) barFill.style.width = (film.currentTime / film.duration * 100) + '%'; });
   bar.addEventListener('click', (e) => { const r = bar.getBoundingClientRect(); if (film.duration) film.currentTime = (e.clientX - r.left) / r.width * film.duration; showUI(); });
   const canFS = !!(document.fullscreenEnabled || document.webkitFullscreenEnabled);
   const enterFS = (el) => (el.requestFullscreen || el.webkitRequestFullscreen || (() => Promise.reject())).call(el);
@@ -142,8 +149,18 @@
   });
 
   /* ---------------- curtain call ---------------- */
-  film.addEventListener('ended', async () => {
-    theatre.classList.remove('live', 'house'); body.classList.remove('show-ui', 'paused');
+  async function curtainCall() {
+    live = false; body.classList.remove('show-ui', 'paused');
+    if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+    if (film === full) {
+      body.classList.remove('playing'); body.classList.add('ended');
+      cine.style.transition = 'opacity 1.4s ease'; cine.style.opacity = '0';
+      intro.style.visibility = 'hidden'; body.classList.remove('cine-mode'); setSnow(true);
+      await wait(1300);
+      cine.hidden = true; finale.hidden = false;
+      return;
+    }
+    theatre.classList.remove('live', 'house');
     await wait(400);
     theatre.classList.remove('open');          // curtains close on the last chord
     await wait(2200);
@@ -152,22 +169,28 @@
     setSnow(true);
     await wait(1000);
     theatre.hidden = true; finale.hidden = false;
-  });
+  }
   $('btnAgain').addEventListener('click', async () => {
     finale.hidden = true; body.classList.remove('ended'); body.classList.add('playing');
+    if (film === full) {
+      body.classList.add('cine-mode'); cine.hidden = false; cine.getBoundingClientRect();
+      cine.style.transition = 'opacity .8s ease'; cine.style.opacity = '1';
+      setSnow(false); full.currentTime = UNWRAP_S; full.play().catch(() => {}); live = true;
+      return;
+    }
     theatre.hidden = false; theatre.style.transition = 'opacity .8s ease'; theatre.getBoundingClientRect(); theatre.style.opacity = '1';
     setSnow(false);
     film.currentTime = 0;
     film.play().catch(() => {});
     await wait(500);
-    theatre.classList.add('open', 'live');
+    theatre.classList.add('open', 'live'); live = true;
     await wait(1900);
     theatre.classList.add('house');
   });
 
   /* ---------------- unwrap ---------------- */
   async function unwrap() {
-    if (started) return; started = true;
+    if (started) return; started = true; film = htmlFilm; idle.pause();
     // Unlock playback with sound inside the tap itself (needed on iPhone), then hold at the start.
     film.muted = false;
     const p = film.play();
@@ -223,11 +246,45 @@
     setSnow(false);
     film.currentTime = 0;
     film.play().catch(() => { body.classList.add('paused', 'show-ui'); });
-    theatre.classList.add('open', 'live');
+    theatre.classList.add('open', 'live'); live = true;
     body.classList.add('hint-turn'); setTimeout(() => body.classList.remove('hint-turn'), 6000);
     await wait(2000);
     theatre.classList.add('house');
   }
+  /* ---------------- landscape: Blender intro ---------------- */
+  function chooseMode() {
+    if (started) return;
+    const c = innerWidth > innerHeight;
+    if (c === cineMode) return;
+    cineMode = c;
+    body.classList.toggle('cine-mode', c);
+    cine.hidden = !c;
+    if (c) {
+      idle.preload = 'auto'; full.preload = 'auto';
+      idle.play().catch(() => {});
+      setSnow(false);
+    } else { idle.pause(); setSnow(true); }
+  }
+  addEventListener('resize', chooseMode);
+  addEventListener('orientationchange', () => setTimeout(chooseMode, 300));
+  chooseMode();
+
+  let chimed = false;
+  full.addEventListener('timeupdate', () => { if (!chimed && full.currentTime > 2.05 && full.currentTime < 3) { chimed = true; chime(0); } });
+  function unwrapCine() {
+    if (started) { tapDuringFilm(); return; }
+    started = true; film = full;
+    full.muted = false; full.currentTime = 0;
+    full.play().catch(() => { body.classList.add('paused', 'show-ui'); });
+    unlockAudio();
+    if (canFS && matchMedia('(pointer:coarse)').matches) Promise.resolve(enterFS(document.documentElement)).catch(() => {});
+    cine.classList.add('go');
+    body.classList.add('playing');
+    live = true;
+    setTimeout(() => idle.pause(), 700);
+  }
+  cine.addEventListener('click', unwrapCine);
+
   btn.addEventListener('click', unwrap);
   btn.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); unwrap(); } });
 })();
