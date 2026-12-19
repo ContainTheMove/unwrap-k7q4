@@ -288,6 +288,7 @@
     cine.classList.add('go');
     body.classList.add('playing');
     live = true;
+    showUI(); clearTimeout(uiTimer); uiTimer = setTimeout(() => { if (!film.paused) body.classList.remove('show-ui'); }, 6000);
     setTimeout(() => idle.pause(), 700);
   }
   cine.addEventListener('click', unwrapCine);
