@@ -5,7 +5,8 @@
   const btn = $('presentBtn'), theatre = $('theatre'), intro = $('intro');
   const cine = $('cine'), idle = $('idle'), full = $('full'), htmlFilm = $('film');
   const UNWRAP_S = 8;            // length of the Blender unwrap at the start of full.mp4
-  let film = htmlFilm, live = false, cineMode = false;
+  let film = htmlFilm, live = false, cineMode = false, upright = false;
+  const gate = $('gate');
   const finale = $('finale'), controls = $('controls'), bar = $('bar'), barFill = $('barFill');
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const wait = (ms) => new Promise((r) => setTimeout(r, reduced ? Math.min(ms, 150) : ms));
@@ -189,7 +190,12 @@
   });
 
   /* ---------------- unwrap ---------------- */
+  function askToTurn() {
+    body.classList.add('hop'); setTimeout(() => body.classList.remove('hop'), 450);
+    gate.hidden = false;
+  }
   async function unwrap() {
+    if (!upright && innerHeight > innerWidth && matchMedia('(pointer:coarse)').matches) { askToTurn(); return; }
     if (started) return; started = true; film = htmlFilm; idle.pause();
     // Unlock playback with sound inside the tap itself (needed on iPhone), then hold at the start.
     film.muted = false;
@@ -255,6 +261,7 @@
   function chooseMode() {
     if (started) return;
     const c = innerWidth > innerHeight;
+    if (c) gate.hidden = true;
     if (c === cineMode) return;
     cineMode = c;
     body.classList.toggle('cine-mode', c);
@@ -285,6 +292,7 @@
   }
   cine.addEventListener('click', unwrapCine);
 
+  $('gateSkip').addEventListener('click', () => { upright = true; gate.hidden = true; unwrap(); });
   btn.addEventListener('click', unwrap);
   btn.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); unwrap(); } });
 })();

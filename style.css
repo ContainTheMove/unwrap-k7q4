@@ -61,7 +61,7 @@ body.opening .hint{opacity:0!important;animation:none}
 .stage3d{position:relative;width:calc(var(--W)*1.8);height:calc(var(--W)*1.6);perspective:calc(var(--W)*5);perspective-origin:50% 20%;
   opacity:0;animation:arrive 1.6s .9s var(--ease-out) forwards}
 @keyframes arrive{from{opacity:0;transform:translateY(40px) scale(.9)}to{opacity:1;transform:none}}
-.present{position:absolute;left:50%;top:58%;width:0;height:0;transform-style:preserve-3d;
+.present{position:absolute;left:calc(50% + 5px);top:50%;width:0;height:0;transform-style:preserve-3d;
   transform:rotateX(-20deg) rotateY(-32deg);animation:sway 6s ease-in-out infinite alternate}
 @keyframes sway{from{transform:rotateX(-20deg) rotateY(-36deg) translateY(0)}to{transform:rotateX(-18deg) rotateY(-24deg) translateY(-4px)}}
 .present-btn:hover .present{animation-duration:3s}
@@ -130,7 +130,7 @@ body.opening .hint{opacity:0!important;animation:none}
 .tag-from{font-family:'Caveat',cursive;color:var(--berry);font-size:calc(var(--W)*.066);line-height:1.05}
 @keyframes swing{from{transform:translateZ(2px) rotate(6deg)}to{transform:translateZ(2px) rotate(-3deg)}}
 
-.shadow{position:absolute;left:50%;top:calc(58% + var(--H)*.55);width:calc(var(--W)*1.7);height:calc(var(--W)*.42);
+.shadow{position:absolute;left:calc(50% + 5px);top:calc(50% + var(--H)*.55);width:calc(var(--W)*1.7);height:calc(var(--W)*.42);
   transform:translate(-50%,-50%);border-radius:50%;
   background:radial-gradient(closest-side,rgba(0,0,0,.6),rgba(0,0,0,0));transition:opacity .8s}
 
@@ -291,3 +291,19 @@ body.show-ui .controls{opacity:1;pointer-events:auto}
 .cine-hint .cta{font-size:clamp(18px,4.6vh,28px)}
 .cine.go .cine-greet,.cine.go .cine-hint{opacity:0!important;animation:none}
 body.cine-mode .intro,body.cine-mode #snow{display:none}
+
+/* ---------- turn-sideways gate (upright phones) ---------- */
+.rotate-gate{position:fixed;inset:0;z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;
+  text-align:center;padding:24px;background:rgba(8,12,33,.9);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
+  animation:fadein .5s ease both}
+.rotate-gate[hidden]{display:none}
+.gate-phone{width:74px;height:130px;border:3px solid var(--gold);border-radius:16px;position:relative;margin-bottom:22px;
+  animation:turnphone 2.6s cubic-bezier(.65,0,.35,1) infinite;box-shadow:0 0 24px rgba(255,214,140,.25)}
+.gate-screen{position:absolute;inset:8px 6px;border-radius:8px;background:linear-gradient(160deg,#9a2240,#4a0d1f)}
+.gate-screen::after{content:"";position:absolute;left:50%;top:50%;width:30%;height:30%;transform:translate(-50%,-50%);
+  background:linear-gradient(90deg,transparent 42%,#ffdfa0 42% 58%,transparent 58%),linear-gradient(transparent 42%,#ffdfa0 42% 58%,transparent 58%)}
+@keyframes turnphone{0%,20%{transform:rotate(0)}50%,80%{transform:rotate(-90deg)}100%{transform:rotate(0)}}
+.gate-title{font-family:'Cormorant Garamond',serif;font-weight:700;color:var(--gold);font-size:clamp(30px,8vw,44px);line-height:1.05}
+.gate-sub{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:clamp(18px,5vw,24px);color:var(--cream)}
+.gate-skip{margin-top:28px;font-size:14px;letter-spacing:.08em;color:rgba(255,251,242,.65);text-decoration:underline;text-underline-offset:4px;padding:10px}
+@media (prefers-reduced-motion:reduce){.gate-phone{animation:none;transform:rotate(-90deg)}}
