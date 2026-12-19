@@ -271,7 +271,8 @@ body.show-ui .controls{opacity:1;pointer-events:auto}
 
 /* upright phones: lift the scene so the two of them sit just under the greeting */
 @media (orientation:portrait){
-  .backdrop-img{background-size:auto 132%;background-position:50% 100%;transform-origin:50% 40%}
+  .backdrop-img{background-size:auto 132%;background-position:calc(50% + 5.8vh) 100%;transform-origin:50% 40%;animation-name:drift-v}
+  @keyframes drift-v{from{transform:scale(1.02)}to{transform:scale(1.07) translateY(-1%)}}
 }
 
 /* ---------- landscape: the Blender-rendered present ---------- */
