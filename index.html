@@ -7,6 +7,17 @@
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#080c21">
 <title>For Amanda</title>
+<script>document.write('<script src="flags.js?' + Date.now() + '"><\/script>');</script>
+<script>
+  // Feature flag: flags.js decides, ?open=new or ?open=old overrides it for this visit only.
+  (function () {
+    var pick = new URLSearchParams(location.search).get('open');
+    var on = pick ? pick === 'new' : !!(window.GIFT_FLAGS && window.GIFT_FLAGS.newOpening);
+    if (!on) return;
+    document.documentElement.style.cssText = 'background:#050403;visibility:hidden';
+    location.replace('new/');
+  })();
+</script>
 <link rel="preload" href="fonts/CormorantGaramond-700.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="fonts.css">
 <link rel="stylesheet" href="style.css?v=1797670133">
