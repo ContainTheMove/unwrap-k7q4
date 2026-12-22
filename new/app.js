@@ -16,7 +16,7 @@
     if (s === 'l') gate.hidden = true;
     if (s === shape) return;
     shape = s;
-    for (const [v, n] of [[enter, 'enter'], [lit, 'lit']]) { v.classList.remove('on'); v.src = `media/${n}_${s}.mp4?v=1`; v.load(); }
+    for (const [v, n] of [[enter, 'enter'], [lit, 'lit']]) { v.classList.remove('on'); v.src = `media/${n}_${s}.mp4?v=2`; v.load(); }
     if (state === 'entering' || state === 'lit') showLit();
     if (state === 'over') { lit.classList.add('on'); lit.play().catch(() => {}); }
   }
@@ -62,7 +62,7 @@
   function coverScale() { const a = innerWidth / innerHeight, b = 16 / 9; return isUpright() ? 1 : Math.max(a / b, b / a); }
 
   /* ---------- steps ---------- */
-  // Up the lane, in at the window. The last picture is the first of the candlelit loop, so the two meet unseen.
+  // The poster comes alive, then folds itself up into the parcel. The last picture is the first of the candlelit loop, so the two meet unseen.
   function stepInside() {
     document.querySelector('meta[name=theme-color]').content = '#050403';
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return showLit();
@@ -70,7 +70,7 @@
     const mine = enter.src, still = () => state === 'entering' && enter.src === mine;
     const slow = setTimeout(() => { if (still()) showLit(); }, 6000); // on a slow line, never leave her waiting outside
     enter.currentTime = 0;
-    enter.addEventListener('playing', () => { if (!still()) return; clearTimeout(slow); enter.classList.add('on'); setTimeout(() => { if (still()) showLit(); }, 14000); }, { once: true });
+    enter.addEventListener('playing', () => { if (!still()) return; clearTimeout(slow); enter.classList.add('on'); setTimeout(() => { if (still()) showLit(); }, 16000); }, { once: true });
     enter.addEventListener('ended', () => { if (still()) showLit(); }, { once: true });
     enter.play().catch(() => { if (still()) showLit(); });
   }
