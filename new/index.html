@@ -5,30 +5,31 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow, noarchive">
 <meta name="referrer" content="no-referrer">
-<meta name="theme-color" content="#050403">
+<meta name="theme-color" content="#071038">
 <title>For Amanda</title>
-<link rel="preload" href="fonts/GV.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=2">
+<link rel="preload" href="fonts/CormorantGaramond-700.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/CormorantGaramond-400i.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css?v=3">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23140c07'/%3E%3Crect x='12.5' y='14' width='7' height='14' rx='1.5' fill='%23d9c69c'/%3E%3Cpath d='M16 3c3 4 3.6 5.8 3.6 7.4a3.6 3.6 0 0 1-7.2 0C12.4 8.8 13 7 16 3z' fill='%23f0a040'/%3E%3C/svg%3E">
 </head>
-<body class="dark">
+<body class="poster">
 
 <main class="scene" id="scene">
   <div class="plate" id="plate">
     <picture>
-      <source media="(orientation: portrait)" srcset="media/dark_p.jpg">
-      <img class="layer on" src="media/dark_l.jpg" alt="A brown-paper parcel tied with string, on a table in the dark. The tag reads: To Amanda, love Kirstie.">
+      <source media="(orientation: portrait)" srcset="media/poster_p.jpg?v=1">
+      <img class="layer on" src="media/poster_l.jpg?v=1" alt="The picture from the printed invitation: two friends walking arm in arm down a snowy lane towards lit cottages.">
     </picture>
-    <video class="layer" id="light" muted playsinline webkit-playsinline preload="auto"></video>
+    <video class="layer" id="enter" playsinline webkit-playsinline preload="auto"></video>
     <video class="layer" id="lit" muted loop playsinline webkit-playsinline preload="auto"></video>
   </div>
   <video id="film" playsinline webkit-playsinline preload="auto"><source src="media/film.mp4?v=4" type="video/mp4"></video>
   <canvas id="motes" aria-hidden="true"></canvas>
   <div class="shade" aria-hidden="true"></div>
 
-  <header class="greeting"><p>Merry Christmas,</p><h1>Amanda</h1></header>
+  <header class="greeting"><p>Merry Christmas,</p><h1>Amanda</h1><p class="line">My favourite days are the ones we spend together. <em>So I’ve planned another one for us.</em></p></header>
   <button type="button" class="step" id="step">
-    <span class="words one">Tap to light the candle</span>
+    <span class="words one">Tap to step inside<small>Sound on</small></span>
     <span class="words two">Now untie the string</span>
     <span class="words wait">One moment</span>
   </button>
@@ -65,6 +66,6 @@
 </section>
 
 <noscript><video src="media/film.mp4?v=4" controls playsinline style="position:fixed;inset:0;width:100%;height:100%;background:#000"></video></noscript>
-<script src="app.js?v=2"></script>
+<script src="app.js?v=3"></script>
 </body>
 </html>

@@ -14,7 +14,7 @@
     var pick = new URLSearchParams(location.search).get('open');
     var on = pick ? pick === 'new' : !!(window.GIFT_FLAGS && window.GIFT_FLAGS.newOpening);
     if (!on) return;
-    document.documentElement.style.cssText = 'background:#050403;visibility:hidden';
+    document.documentElement.style.cssText = 'background:#080c21;visibility:hidden';
     location.replace('new/');
   })();
 </script>

@@ -1,9 +1,13 @@
+/* the printed poster's own lettering, for the first screen */
+@font-face{font-family:Cormorant;font-weight:700;src:url(fonts/CormorantGaramond-700.woff2) format('woff2');font-display:swap}
+@font-face{font-family:Cormorant;font-style:italic;font-weight:400;src:url(fonts/CormorantGaramond-400i.woff2) format('woff2');font-display:swap}
+@font-face{font-family:Jost;src:url(fonts/Jost-400.woff2) format('woff2');font-display:swap}
 @font-face{font-family:Script;src:url(fonts/GV.woff2) format('woff2');font-display:swap}
 @font-face{font-family:Fell;src:url(fonts/IMFellEnglish.woff2) format('woff2');font-display:swap}
 @font-face{font-family:Fell;font-style:italic;src:url(fonts/IMFellEnglishital1.woff2) format('woff2');font-display:swap}
 @font-face{font-family:FellSC;src:url(fonts/IMFellEnglishSC.woff2) format('woff2');font-display:swap}
 @font-face{font-family:Rye;src:url(fonts/Rye.woff2) format('woff2');font-display:swap}
-:root{--soot:#050403;--paper:#d9c69c;--ink:#2a1710;--wax:#7d1512;--flame:#f0a040}
+:root{--soot:#050403;--paper:#d9c69c;--ink:#2a1710;--wax:#7d1512;--flame:#f0a040;--night:#030a3a;--ivory:#fffaf0;--gold:#fbd99b}
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
 html,body{height:100%;background:var(--soot);color:var(--paper);overflow:hidden;font-family:Fell,Georgia,serif;-webkit-text-size-adjust:100%;user-select:none;-webkit-user-select:none;touch-action:manipulation}
@@ -17,25 +21,31 @@ button:focus-visible,a:focus-visible,.bar:focus-visible{outline:2px solid var(--
 .film #film{opacity:1}
 .film .plate{opacity:0;transition:opacity .1s linear .5s}
 #motes{pointer-events:none;transition:opacity 1.2s}
-.shade{pointer-events:none;background:linear-gradient(#050403cc,#05040300 34%,#05040300 72%,#050403d9);transition:opacity .8s}
+.shade{pointer-events:none;background:linear-gradient(#05040300 72%,#050403d9);transition:opacity .8s,background .1s}
+.poster .scene{background:var(--night)}
+.poster .shade{background:linear-gradient(#030a3a99,#030a3a00 40%,#030a3a00 66%,#030a3acc 88%,#030a3af2)}
 
-/* greeting: written across the dark wall, above the photograph */
-.greeting{position:absolute;pointer-events:none;left:max(6vw,env(safe-area-inset-left));top:max(5vh,env(safe-area-inset-top));font-family:Script,cursive;color:#e3cf9f;text-shadow:0 2px 14px #000,0 0 2px #000;transition:opacity .8s,color 2s}
-.greeting p{font-size:clamp(20px,6.4vh,52px);line-height:1.1}
-.greeting h1{font-weight:400;font-size:clamp(44px,16vh,132px);line-height:1;padding-right:.1em}
-.dark .greeting{color:#aebccb}
+/* greeting: set as it is on the printed poster */
+.greeting{position:absolute;pointer-events:none;left:50%;width:max-content;max-width:92%;transform:translateX(-50%);text-align:center;top:max(2.5vh,env(safe-area-inset-top));font-family:Cormorant,Georgia,serif;color:var(--ivory);text-shadow:0 2px 18px #030a3a,0 0 6px #030a3a;transition:opacity .7s}
+.greeting p{font-style:italic;font-size:clamp(19px,6.6vh,58px);line-height:1}
+.greeting h1{font-weight:700;font-size:clamp(50px,17.5vh,150px);line-height:.86;color:var(--gold)}
+.greeting .line{display:none}
 .step{position:absolute;left:50%;bottom:max(1.5vh,env(safe-area-inset-bottom));transform:translateX(-50%);min-height:48px;padding:10px 26px;font-size:clamp(19px,5.4vh,30px);font-style:italic;white-space:nowrap;text-shadow:0 1px 10px #000,0 0 3px #000;transition:opacity .5s}
+.poster .step{font-family:Cormorant,Georgia,serif;color:var(--ivory);line-height:1.1;padding-bottom:12px;font-size:clamp(23px,6.6vh,40px);text-shadow:0 1px 12px #030a3a,0 0 5px #030a3a}
+.step small{display:block;font:400 max(13px,.5em)/1.5 Jost,sans-serif;letter-spacing:.04em;opacity:.85}
 .step::after{content:'';position:absolute;left:26px;right:26px;bottom:6px;height:1px;background:linear-gradient(90deg,transparent,currentColor,transparent);opacity:.7;animation:breathe 2.6s ease-in-out infinite}
 @keyframes breathe{50%{opacity:.15}}
 .words{display:none}
-.dark .one,.lit .two,.waiting .wait{display:inline}
+.poster .one,.lit .two,.waiting .wait{display:inline}
 .waiting .one,.waiting .two{display:none}
-.lighting .step,.film .step,.film .greeting,.film #motes,.film .shade,.over .step,.over .greeting{opacity:0;pointer-events:none}
+.entering .step,.entering .greeting,.entering .shade,.entering #motes,.lit .greeting,.film .step,.film .greeting,.film #motes,.film .shade,.over .step,.over .greeting{opacity:0;pointer-events:none}
 
 @media (orientation:portrait){
-  .greeting{left:0;right:0;text-align:center;top:max(4.5vh,calc(env(safe-area-inset-top) + 10px))}
-  .greeting p{font-size:clamp(24px,7.4vw,46px)}
-  .greeting h1{font-size:clamp(60px,20vw,130px);padding:0}
+  .poster .step{bottom:max(2.4vh,calc(env(safe-area-inset-bottom) + 10px));font-size:clamp(26px,7.4vw,42px)}
+  .greeting{width:auto;left:0;right:0;max-width:none;transform:none;padding:0 8vw;top:max(5vh,calc(env(safe-area-inset-top) + 12px))}
+  .greeting p{font-size:clamp(26px,8.4vw,58px)}
+  .greeting h1{font-size:clamp(64px,min(22vw,15vh),170px);line-height:.9}
+  .greeting .line{display:block;font-size:clamp(17px,min(5vw,3.1vh),36px);line-height:1.22;margin-top:.7em;text-wrap:balance}
   .step{bottom:max(6vh,calc(env(safe-area-inset-bottom) + 18px));font-size:clamp(23px,6.4vw,36px)}
 }
 
