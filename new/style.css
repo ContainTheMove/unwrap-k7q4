@@ -49,6 +49,16 @@ button:focus-visible,a:focus-visible,.bar:focus-visible{outline:2px solid var(--
   .step{bottom:max(6vh,calc(env(safe-area-inset-bottom) + 18px));font-size:clamp(23px,6.4vw,36px)}
 }
 
+/* a hand on the bow: press here */
+.cue{position:absolute;width:0;height:0;opacity:0;pointer-events:none;transition:opacity .5s}
+.lit .cue{opacity:1;transition-delay:.5s}
+.lit.waiting .cue{opacity:0;transition-delay:0s}
+.cue i{position:absolute;left:-46px;top:-46px;width:92px;height:92px;border:2.5px solid #fff3d6;border-radius:50%;box-shadow:0 0 10px #0009;animation:ring 2.2s ease-out infinite}
+.cue i+i{animation-delay:.35s}
+.cue svg{position:absolute;left:-19px;top:-6px;width:46px;filter:drop-shadow(0 3px 5px #000b);fill:#fff8ea;stroke:#3a2415;stroke-width:2.2;stroke-linejoin:round;transform-origin:45% 15%;animation:press 2.2s ease-in-out infinite}
+@keyframes ring{0%,18%{transform:scale(.25);opacity:0}24%{opacity:1}85%,100%{transform:scale(1);opacity:0}}
+@keyframes press{0%,40%,100%{transform:translate(5px,9px)}18%{transform:scale(.9)}}
+
 /* turn-sideways step */
 .gate{position:fixed;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:28px;text-align:center;background:#050403e6;animation:in .4s}
 @keyframes in{from{opacity:0}}
@@ -91,4 +101,4 @@ button:focus-visible,a:focus-visible,.bar:focus-visible{outline:2px solid var(--
   .finale{flex-direction:row;gap:22px}.actions{flex-direction:column}
   .bill{width:auto;padding:16px 34px}
 }
-@media (prefers-reduced-motion:reduce){.step::after,.phone{animation:none}.phone{transform:rotate(-90deg)}#film{transition:opacity .3s}}
+@media (prefers-reduced-motion:reduce){.step::after,.phone,.cue *{animation:none}.phone{transform:rotate(-90deg)}#film{transition:opacity .3s}}

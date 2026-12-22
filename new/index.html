@@ -9,17 +9,19 @@
 <title>For Amanda</title>
 <link rel="preload" href="fonts/CormorantGaramond-700.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/CormorantGaramond-400i.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=3">
+<link rel="stylesheet" href="style.css?v=4">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23140c07'/%3E%3Crect x='12.5' y='14' width='7' height='14' rx='1.5' fill='%23d9c69c'/%3E%3Cpath d='M16 3c3 4 3.6 5.8 3.6 7.4a3.6 3.6 0 0 1-7.2 0C12.4 8.8 13 7 16 3z' fill='%23f0a040'/%3E%3C/svg%3E">
 </head>
 <body class="poster">
 
 <main class="scene" id="scene">
   <div class="plate" id="plate">
-    <picture>
-      <source media="(orientation: portrait)" srcset="media/poster_p.jpg?v=2">
-      <img class="layer on" src="media/poster_l.jpg?v=2" alt="The picture from the printed invitation: two friends walking arm in arm down a snowy lane towards lit cottages.">
-    </picture>
+    <img class="layer on" id="poster" alt="The picture from the printed invitation: two friends walking arm in arm down a snowy lane towards lit cottages.">
+    <img class="layer" id="room" alt="A brown paper parcel tied with string, on a candlelit table. The tag reads: To Amanda, love Kirstie.">
+    <script>
+      // the right shape straight away, before the rest of the page has loaded
+      document.getElementById('poster').src = 'media/poster_' + (innerHeight > innerWidth ? 'p' : 'l') + '.jpg?v=2';
+    </script>
     <video class="layer" id="enter" playsinline webkit-playsinline preload="auto"></video>
     <video class="layer" id="lit" muted loop playsinline webkit-playsinline preload="auto"></video>
   </div>
@@ -28,16 +30,17 @@
   <div class="shade" aria-hidden="true"></div>
 
   <header class="greeting"><p>Merry Christmas,</p><h1>Amanda</h1><p class="line">My favourite days are the ones we spend together. <em>So I’ve planned another one for us.</em></p></header>
+  <div class="cue" id="cue" aria-hidden="true"><i></i><i></i><svg viewBox="0 0 48 56"><path d="M17 31V9.5a4.5 4.5 0 0 1 9 0V25l12.2 2.5c3 .6 5 3.300 4.700 6.300L41.300 45c-.5 4.600-4.300 8-8.900 8h-7.200c-3 0-5.800-1.500-7.500-4L7.300 34.200c-1.300-2-.8-4.600 1.100-6 1.800-1.300 4.300-1 5.800.6z"/></svg></div>
   <button type="button" class="step" id="step">
     <span class="words one">Tap to bring it to life<small>Sound on</small></span>
-    <span class="words two">Now untie the string</span>
+    <span class="words two">Tap the bow to untie it</span>
     <span class="words wait">One moment</span>
   </button>
 </main>
 
 <section class="gate" id="gate" role="dialog" aria-labelledby="gateTitle" hidden>
   <div class="phone" aria-hidden="true"><i></i></div>
-  <h2 id="gateTitle">Turn your phone sideways</h2>
+  <h2 id="gateTitle">Turn your phone sideways to open it</h2>
   <ul>
     <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9zM16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12"/></svg>Turn your volume up</li>
     <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>For full screen, tap this sign at the bottom right once it starts</li>
@@ -66,6 +69,6 @@
 </section>
 
 <noscript><video src="media/film.mp4?v=4" controls playsinline style="position:fixed;inset:0;width:100%;height:100%;background:#000"></video></noscript>
-<script src="app.js?v=4"></script>
+<script src="app.js?v=5"></script>
 </body>
 </html>

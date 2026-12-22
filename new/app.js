@@ -4,7 +4,7 @@
   const scene = $('scene'), enter = $('enter'), lit = $('lit'), film = $('film'), gate = $('gate'), finale = $('finale');
   const OPENING_S = 7; // the parcel coming undone, at the start of film.mp4
   const portraitQuery = matchMedia('(orientation: portrait)'), touch = matchMedia('(pointer: coarse)').matches;
-  let state = 'poster', uprightOk = false, uiTimer;
+  let state = 'poster', uprightOk = false, turnToOpen = false, uiTimer;
   const set = (s) => { state = s; body.classList.remove('poster', 'entering', 'lit', 'film', 'over'); body.classList.add(s); };
 
   /* ---------- the two shapes of the opening, one per orientation ---------- */
@@ -16,16 +16,23 @@
     if (s === 'l') gate.hidden = true;
     if (s === shape) return;
     shape = s;
+    // Stills first: they sit under the videos, so the right picture is on screen even if a video is slow or is not allowed to play.
+    $('poster').src = `media/poster_${s}.jpg?v=2`; $('room').src = `media/room_${s}.jpg?v=1`;
     for (const [v, n] of [[enter, 'enter'], [lit, 'lit']]) { v.classList.remove('on'); v.src = `media/${n}_${s}.mp4?v=2`; v.load(); }
     if (state === 'entering' || state === 'lit') showLit();
     if (state === 'over') { lit.classList.add('on'); lit.play().catch(() => {}); }
   }
-  const show = (v) => { [enter, lit].forEach((x) => x.classList.toggle('on', x === v)); };
+  // the pointer sits on the bow, wherever the picture puts it on this screen
+  function placeCue() {
+    const [w, h, x, y] = shape === 'p' ? [1080, 1920, 563, 888] : [1920, 1080, 1245, 530], k = Math.max(innerWidth / w, innerHeight / h);
+    $('cue').style.left = innerWidth / 2 + (x - w / 2) * k + 'px'; $('cue').style.top = innerHeight / 2 + (y - h / 2) * k + 'px';
+  }
   function showLit() {
-    set('lit');
-    const go = () => { if (state === 'lit') { lit.classList.add('on'); setTimeout(() => { if (state === 'lit') { show(lit); enter.pause(); } }, 400); } };
-    lit.addEventListener('playing', go, { once: true });
-    lit.play().catch(go);
+    set('lit'); $('room').classList.add('on'); placeCue();
+    // The loop fades in over the still once it is really playing. In Low Power Mode it may never play, and the still is enough.
+    lit.addEventListener('playing', () => { if (state === 'lit') lit.classList.add('on'); }, { once: true });
+    lit.play().catch(() => {});
+    setTimeout(() => { if (state === 'lit') { enter.classList.remove('on'); enter.pause(); } }, 400);
   }
 
   /* ---------- snow over the poster, then dust in the candlelight ---------- */
@@ -33,7 +40,7 @@
   let sized = '';
   function size() {
     if (sized === innerWidth + 'x' + innerHeight) return;
-    sized = innerWidth + 'x' + innerHeight;
+    sized = innerWidth + 'x' + innerHeight; placeCue();
     dpr = Math.min(devicePixelRatio || 1, 2); cv.width = innerWidth * dpr; cv.height = innerHeight * dpr;
     motes = Array.from({ length: 36 }, () => ({ x: Math.random(), y: Math.random(), r: .5 + Math.random() * 1.1, s: .2 + Math.random(), p: Math.random() * 7 }));
     flakes = Array.from({ length: 90 }, () => { const z = Math.random(); return { x: Math.random(), y: Math.random(), r: .7 + z * z * 2.4, v: .035 + z * .06, p: Math.random() * 7 }; });
@@ -75,19 +82,26 @@
     enter.play().catch(() => { if (still()) showLit(); });
   }
   function untie() {
-    if (isUpright() && touch && !uprightOk) { gate.hidden = false; return; }
-    if (body.classList.contains('waiting')) return;
-    gate.hidden = true;
-    const slow = setTimeout(() => body.classList.add('waiting'), 700);
+    if (isUpright() && touch && !uprightOk) {
+      // She has asked for it to open. Touch the film now, inside her tap, so Safari will let it start by itself once the phone is turned.
+      turnToOpen = true; gate.hidden = false; film.play().catch(() => {}); film.pause();
+      return;
+    }
+    turnToOpen = false; gate.hidden = true;
+    clearTimeout(slowFilm); slowFilm = setTimeout(() => { if (state === 'lit') body.classList.add('waiting'); }, 700);
     if (canFull && touch) enterFull().catch(() => {});
-    film.style.transform = `scale(${coverScale()})`; film.currentTime = 0; film.muted = false;
-    film.addEventListener('playing', () => {
-      clearTimeout(slow); body.classList.remove('waiting'); set('film'); showUI(6500);
-      requestAnimationFrame(() => { film.style.transform = 'none'; });
-      setTimeout(() => { lit.pause(); }, 900);
-    }, { once: true });
-    film.play().catch(() => { clearTimeout(slow); body.classList.remove('waiting'); });
+    film.style.transform = `scale(${coverScale()})`; if (film.currentTime > .1) film.currentTime = 0;
+    film.muted = false; opening = true;
+    // not allowed to start by itself: she sees the bow and its pointer, and one tap opens it
+    film.play().catch(() => { clearTimeout(slowFilm); body.classList.remove('waiting'); });
   }
+  let slowFilm, opening = false;
+  film.addEventListener('playing', () => {
+    if (!opening || state !== 'lit') return;
+    opening = false; clearTimeout(slowFilm); body.classList.remove('waiting'); set('film'); showUI(6500);
+    requestAnimationFrame(() => { film.style.transform = 'none'; });
+    setTimeout(() => { if (state === 'film') lit.pause(); }, 900);
+  });
   function next() { if (state === 'poster') stepInside(); else if (state === 'lit') untie(); else if (state === 'film') tapFilm(); }
   scene.addEventListener('click', next);
   gate.addEventListener('click', turned);
@@ -131,7 +145,10 @@
   let settle = [];
   function turned() {
     settle.forEach(clearTimeout);
-    settle = [0, 120, 350, 700, 1400].map((ms) => setTimeout(() => { pickShape(); size(); }, ms));
+    settle = [0, 120, 350, 700, 1400].map((ms) => setTimeout(() => {
+      pickShape(); size();
+      if (ms >= 700 && turnToOpen && state === 'lit' && !isUpright()) untie(); // turned, and still sideways: open it
+    }, ms));
   }
   addEventListener('resize', turned);
   addEventListener('orientationchange', turned);
