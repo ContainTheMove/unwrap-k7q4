@@ -3,20 +3,22 @@
   const $ = (id) => document.getElementById(id), body = document.body;
   const scene = $('scene'), light = $('light'), lit = $('lit'), film = $('film'), gate = $('gate'), finale = $('finale');
   const OPENING_S = 7; // the parcel coming undone, at the start of film.mp4
-  const portrait = matchMedia('(orientation: portrait)'), touch = matchMedia('(pointer: coarse)').matches;
+  const portraitQuery = matchMedia('(orientation: portrait)'), touch = matchMedia('(pointer: coarse)').matches;
   let state = 'dark', uprightOk = false, uiTimer;
   const set = (s) => { state = s; body.classList.remove('dark', 'lighting', 'lit', 'film', 'over'); body.classList.add(s); };
 
   /* ---------- the two shapes of the opening, one per orientation ---------- */
+  // iPhones can report the old orientation while they are still turning, so measure the window itself.
+  const isUpright = () => innerHeight > innerWidth;
   let shape = '';
   function pickShape() {
-    const s = portrait.matches ? 'p' : 'l';
+    const s = isUpright() ? 'p' : 'l';
+    if (s === 'l') gate.hidden = true;
     if (s === shape) return;
     shape = s;
     for (const [v, n] of [[light, 'light'], [lit, 'lit']]) { v.classList.remove('on'); v.src = `media/${n}_${s}.mp4?v=1`; v.load(); }
     if (state === 'lighting' || state === 'lit') showLit();
     if (state === 'over') { lit.classList.add('on'); lit.play().catch(() => {}); }
-    if (s === 'l') gate.hidden = true;
   }
   const show = (v) => { [light, lit].forEach((x) => x.classList.toggle('on', x === v)); };
   function showLit() {
@@ -47,7 +49,10 @@
 
   /* ---------- dust in the moonlight ---------- */
   const cv = $('motes'), cx = cv.getContext('2d'); let motes = [], dpr = 1;
+  let sized = '';
   function size() {
+    if (sized === innerWidth + 'x' + innerHeight) return;
+    sized = innerWidth + 'x' + innerHeight;
     dpr = Math.min(devicePixelRatio || 1, 2); cv.width = innerWidth * dpr; cv.height = innerHeight * dpr;
     motes = Array.from({ length: 36 }, () => ({ x: Math.random(), y: Math.random(), r: .5 + Math.random() * 1.1, s: .2 + Math.random(), p: Math.random() * 7 }));
     film.style.transform = state === 'film' ? 'none' : `scale(${coverScale()})`;
@@ -64,7 +69,7 @@
     requestAnimationFrame(drift);
   }
   // The room fills the screen; the film is shown whole. Start the film at the room's size so the join doesn't jump.
-  function coverScale() { const a = innerWidth / innerHeight, b = 16 / 9; return portrait.matches ? 1 : Math.max(a / b, b / a); }
+  function coverScale() { const a = innerWidth / innerHeight, b = 16 / 9; return isUpright() ? 1 : Math.max(a / b, b / a); }
 
   /* ---------- steps ---------- */
   function lightCandle() {
@@ -77,7 +82,7 @@
     setTimeout(() => { if (state === 'lighting') showLit(); }, 7000);
   }
   function untie() {
-    if (portrait.matches && touch && !uprightOk) { gate.hidden = false; return; }
+    if (isUpright() && touch && !uprightOk) { gate.hidden = false; return; }
     if (body.classList.contains('waiting')) return;
     gate.hidden = true;
     const slow = setTimeout(() => body.classList.add('waiting'), 700);
@@ -92,6 +97,7 @@
   }
   function next() { if (state === 'dark') lightCandle(); else if (state === 'lit') untie(); else if (state === 'film') tapFilm(); }
   scene.addEventListener('click', next);
+  gate.addEventListener('click', turned);
   $('upright').addEventListener('click', () => { uprightOk = true; untie(); });
 
   /* ---------- film ---------- */
@@ -128,6 +134,17 @@
     finale.hidden = true; film.currentTime = OPENING_S; set('film'); film.play().catch(() => {}); showUI(); lit.pause();
   });
 
-  addEventListener('resize', () => { pickShape(); size(); });
+  // Look again as the turn settles: Safari may send only one event, and send it early.
+  let settle = [];
+  function turned() {
+    settle.forEach(clearTimeout);
+    settle = [0, 120, 350, 700, 1400].map((ms) => setTimeout(() => { pickShape(); size(); }, ms));
+  }
+  addEventListener('resize', turned);
+  addEventListener('orientationchange', turned);
+  addEventListener('pageshow', turned);
+  if (portraitQuery.addEventListener) portraitQuery.addEventListener('change', turned); else portraitQuery.addListener(turned);
+  if (screen.orientation && screen.orientation.addEventListener) screen.orientation.addEventListener('change', turned);
+  if (window.visualViewport) visualViewport.addEventListener('resize', turned);
   pickShape(); size(); requestAnimationFrame(drift);
 })();
