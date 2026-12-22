@@ -95,10 +95,10 @@
     // not allowed to start by itself: she sees the bow and its pointer, and one tap opens it
     film.play().catch(() => { clearTimeout(slowFilm); body.classList.remove('waiting'); });
   }
-  let slowFilm, opening = false;
+  let slowFilm, opening = false, openedAt = 0;
   film.addEventListener('playing', () => {
     if (!opening || state !== 'lit') return;
-    opening = false; clearTimeout(slowFilm); body.classList.remove('waiting'); set('film'); showUI(6500);
+    opening = false; openedAt = performance.now(); clearTimeout(slowFilm); body.classList.remove('waiting'); set('film'); showUI(6500);
     requestAnimationFrame(() => { film.style.transform = 'none'; });
     setTimeout(() => { if (state === 'film') lit.pause(); }, 900);
   });
@@ -110,7 +110,8 @@
   /* ---------- film ---------- */
   function showUI(ms = 2600) { body.classList.add('ui'); clearTimeout(uiTimer); uiTimer = setTimeout(() => { if (!film.paused) body.classList.remove('ui'); }, ms); }
   const toggle = () => { if (film.paused) film.play().catch(() => {}); else film.pause(); showUI(); };
-  function tapFilm() { if (body.classList.contains('ui')) toggle(); else showUI(); }
+  // a tap on the bow just as the film starts by itself is her untying it, not asking for a pause
+  function tapFilm() { if (performance.now() - openedAt < 4000) return; if (body.classList.contains('ui')) toggle(); else showUI(); }
   $('play').addEventListener('click', toggle);
   film.addEventListener('play', () => { body.classList.remove('paused'); $('play').setAttribute('aria-label', 'Pause'); });
   film.addEventListener('pause', () => { if (state !== 'film' || film.ended) return; body.classList.add('paused', 'ui'); $('play').setAttribute('aria-label', 'Play'); });
